@@ -1704,7 +1704,7 @@ if(musicBtn){
 (function(){
   var API = 'https://panel-invitados.vercel.app/api/confirmar';
   /* NO cambiar a "yuriana": es la clave con la que el panel guarda a los invitados, no el link visible */
-  var URL_BODA = 'https://boda-valeria-y-yuliana.vercel.app';
+  var URL_BODA = (/^boda-valeria-y-yu[lr]iana\.vercel\.app$/.test(location.hostname)) ? location.origin : 'https://boda-valeria-y-yuriana.vercel.app'; /* mismo dominio del link del invitado */
   var DEADLINE = new Date('2027-02-18T23:59:59-06:00').getTime();   /* Xalapa; debe coincidir con el texto visible */
 
   function $(id){ return document.getElementById(id); }
