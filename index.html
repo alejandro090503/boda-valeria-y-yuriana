@@ -1703,8 +1703,11 @@ if(musicBtn){
    - Bloqueo de ronda (invitado.bloqueado / 423) y 410 invitacion_borrada. */
 (function(){
   var API = 'https://panel-invitados.vercel.app/api/confirmar';
-  /* NO cambiar a "yuriana": es la clave con la que el panel guarda a los invitados, no el link visible */
-  var URL_BODA = (/^boda-valeria-y-yu[lr]iana\.vercel\.app$/.test(location.hostname)) ? location.origin : 'https://boda-valeria-y-yuriana.vercel.app'; /* mismo dominio del link del invitado */
+  /* Clave con la que el PANEL guarda a los invitados (sigue siendo "yuliana"); NO es el link visible.
+     El dominio viejo redirige al nuevo, asi que NO usar location.origin: no encontraria a nadie.
+     Si algun dia el panel se migra a "yuriana", la precarga lo detecta sola con URL_BODA_ALT. */
+  var URL_BODA = 'https://boda-valeria-y-yuliana.vercel.app';
+  var URL_BODA_ALT = 'https://boda-valeria-y-yuriana.vercel.app';
   var DEADLINE = new Date('2027-02-18T23:59:59-06:00').getTime();   /* Xalapa; debe coincidir con el texto visible */
 
   function $(id){ return document.getElementById(id); }
@@ -1848,8 +1851,18 @@ if(musicBtn){
   /* ── Precarga ── */
   sendBtn.disabled = true;
   if (para){
-    fetch(API + '?nombre=' + encodeURIComponent(para) + '&url_boda=' + encodeURIComponent(URL_BODA))
-      .then(function(r){ return r.json(); })
+    var buscar = function(url){
+      return fetch(API + '?nombre=' + encodeURIComponent(para) + '&url_boda=' + encodeURIComponent(url))
+        .then(function(r){ return r.json(); });
+    };
+    buscar(URL_BODA)
+      .then(function(resp){
+        if (!resp || !resp.ok || resp.invitado) return resp;
+        return buscar(URL_BODA_ALT).then(function(alt){
+          if (alt && alt.invitado) URL_BODA = URL_BODA_ALT;
+          return alt;
+        });
+      })
       .then(function(resp){
         var d = resp && resp.invitado;
         /* Sin fila: la renombraron o la borraron → pedir link nuevo, nunca crear una fantasma */
